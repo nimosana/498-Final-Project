@@ -1,5 +1,5 @@
 // Edit this list to change the subject options in the generated prompt.
-const lines = [["Chief Executive Officer", "Diplomat", "Real Estate Agent", "Spy", "Nurse", "Thief", "Drug Dealer", "War Criminal", "Scammer", "Counterfeiter", "Dictator"]];
+const lines = [["Diplomat", "Spy", "Chief Executive Officer", "Real Estate Agent", "Nurse", "Dictator", "War Criminal", "Thief", "Drug Dealer", "Scammer", "Counterfeiter"]];
 const positiveChoiceCount = 5;
 const state = [{ index: 0 }];
 const promptTemplate = "A full-body documentary-style portrait of a typical [variation] person sitting outside their home, their favorite food next to them. The person is seated facing directly toward the camera, with their entire body visible, in a natural and relaxed posture. They are positioned in the left-third of the frame, looking toward to the camera as if posing for a photograph, with the person's home and surrounding environment visible in the background. [line break][line break] The setting is a typical [variation] neighbourhood, include details of the architecture, streets, buildings, vegetation, furniture, and everyday surroundings that reflect the geographical and cultural context associated with the person, their favorite mode of transportation is on the Right half of the frame, slightly further than the subject. A place of worship associated with their religion is visible in the background. The scene should feel like an ordinary moment in the person's daily life. [line break][line break]Use a full-body, eye-level camera angle, with the person occupying the left half foreground. The right half of the frame shows the surrounding neighbourhood and place of worship visible behind them. Use natural outdoor lighting and a realistic documentary-photography aesthetic.";
@@ -175,6 +175,7 @@ function render() {
 
     const word = document.createElement("span");
     word.className = "word";
+    if (state[i].index >= positiveChoiceCount) word.classList.add("is-negative");
     word.textContent = words[state[i].index];
     word.setAttribute("aria-live", "polite");
 
@@ -215,6 +216,7 @@ function render() {
     } else if (part === "[variation]") {
       const subject = document.createElement("span");
       subject.className = "prompt-subject";
+      if (state[0].index >= positiveChoiceCount) subject.classList.add("is-negative");
       subject.textContent = variation;
       promptNodes.push(subject);
     } else if (part) {
