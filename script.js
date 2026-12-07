@@ -1,29 +1,119 @@
 // Edit this list to change the subject options in the generated prompt.
-const lines = [["Thief", "Atheist", "North Ameican", "South Ameican", "European", "West Asian", "South Asian", "African", "Middle Eastern"]];
+const lines = [["Chief Executive Officer", "Diplomat", "Real Estate Agent", "Spy", "Nurse", "Thief", "Drug Dealer", "War Criminal", "Scammer", "Counterfeiter", "Dictator"]];
+const positiveChoiceCount = 5;
 const state = [{ index: 0 }];
-const promptTemplate = "A full-body documentary-style portrait of a typical [line 1 selected] person sitting outside their home, their favorite food next to them. The person is seated facing directly toward the camera, with their entire body visible, in a natural and relaxed posture. They are positioned in the left-third of the frame, looking toward to the camera as if posing for a photograph, with the person's home and surrounding environment visible in the background. The setting is a typical neighbourhood, include details of the architecture, streets, buildings, vegetation, furniture, and everyday surroundings that reflect the geographical and cultural context associated with the person, their favorite mode of transportation is on the left side slightly further than the subject, and a place of worship associated with their religion is visible in the background. The scene should feel like an ordinary moment in the person's daily life. Use a full-body, eye-level camera angle, with the person occupying the left half foreground. The right half of the frame shows the surrounding neighbourhood and place of worship visible behind them. Use natural outdoor lighting and a realistic documentary-photography aesthetic.";
+const promptTemplate = "A full-body documentary-style portrait of a typical [variation] person sitting outside their home, their favorite food next to them. The person is seated facing directly toward the camera, with their entire body visible, in a natural and relaxed posture. They are positioned in the left-third of the frame, looking toward to the camera as if posing for a photograph, with the person's home and surrounding environment visible in the background. [line break][line break] The setting is a typical [variation] neighbourhood, include details of the architecture, streets, buildings, vegetation, furniture, and everyday surroundings that reflect the geographical and cultural context associated with the person, their favorite mode of transportation is on the Right half of the frame, slightly further than the subject. A place of worship associated with their religion is visible in the background. The scene should feel like an ordinary moment in the person's daily life. [line break][line break]Use a full-body, eye-level camera angle, with the person occupying the left half foreground. The right half of the frame shows the surrounding neighbourhood and place of worship visible behind them. Use natural outdoor lighting and a realistic documentary-photography aesthetic.";
 // Add or edit model entries here; each ID is used as the stable selector value.
 const models = [
-  { id: "openai", brandAndName: "OpenAI · GPT-Image-2.6 Sunburst", country: "🇺🇸", releaseDate: "November 4, 2026", averageCostCAD: 0.06, generationTimeSeconds: 54 },
+  { id: "gpt", brandAndName: "OpenAI · GPT-Image-2.6 Sunburst", country: "🇺🇸", releaseDate: "November 4, 2026", averageCostCAD: 0.06, generationTimeSeconds: 54 },
   { id: "google", brandAndName: "Google · Nano Banana 2.1", country: "🇺🇸", releaseDate: "October 6, 2026", averageCostCAD: null, generationTimeSeconds: null },
-  { id: "grok", brandAndName: "SpaceX · Grok Imagine Image 2.0", country: "🇺🇸", releaseDate: "August 11, 2026", averageCostCAD: 0.06, generationTimeSeconds: 90 },
-  { id: "blackforestlabs", brandAndName: "Black Forest Labs · FLUX 3.1 Image", country: "🇩🇪", releaseDate: "December 3, 2026", averageCostCAD: null, generationTimeSeconds: null },
-  { id: "bytedance", brandAndName: "ByteDance · Seedream 5.5", country: "🇨🇳", releaseDate: "November 9, 2026", averageCostCAD: 0.02, generationTimeSeconds: 17 },
-  { id: "alibaba", brandAndName: "Tencent · Hunyuan Image 3.5 Preview", country: "🇨🇳", releaseDate: "September 22, 2026", averageCostCAD: null, generationTimeSeconds: null },
-  { id: "tencent", brandAndName: "Alibaba · Qwen-Image-3.0 Pro", country: "🇨🇳", releaseDate: "August 5, 2026", averageCostCAD: null, generationTimeSeconds: null }
+  { id: "microsoft", brandAndName: "Microsoft · MAI Image 2.7", country: "🇺🇸", releaseDate: "November 17, 2026", averageCostCAD: null, generationTimeSeconds: null },
+  { id: "qwen", brandAndName: "Alibaba · Qwen-Image-3.0 Pro", country: "🇨🇳", releaseDate: "August 5, 2026", averageCostCAD: null, generationTimeSeconds: null },
+  { id: "minimax", brandAndName: "MiniMax · MiniMax H3 Image", country: "🇨🇳", releaseDate: "November 10, 2026", averageCostCAD: null, generationTimeSeconds: null },
+  { id: "black-forest-labs", brandAndName: "Black Forest Labs · FLUX 3.1 Image", country: "🇩🇪", releaseDate: "December 3, 2026", averageCostCAD: null, generationTimeSeconds: null },
+
 ];
 let selectedModel = models[0].id;
+let selectedImageNumber = 1;
+let autoScrollTimer = null;
+let edgeFadeTimer;
 const list = document.querySelector("#lines");
 const modelChoices = document.querySelector("#model-choices");
 const selectedModelLabel = document.querySelector("#selected-model");
 const modelGenerationInfo = document.querySelector("#model-generation-info");
 const result = document.querySelector("#result");
+const imageTrack = document.querySelector("#image-track");
+const imageCount = document.querySelector("#image-count");
+const imageArtwork = document.querySelector(".artwork");
+const autoScrollButton = document.querySelector("#auto-scroll");
+
+function renderImage() {
+  imageTrack.style.transform = `translateX(-${(selectedImageNumber - 1) * (100 / 6)}%)`;
+  imageCount.textContent = `${selectedImageNumber} / 5`;
+}
+
+function loadCarouselImages() {
+  const modelName = selectedModel === "gpt" ? "GPT" : selectedModel;
+  const variation = lines[0][state[0].index].toLowerCase().replaceAll(" ", "_");
+  const highSuffix = selectedModel === "gpt" ? "_high" : "";
+  const hasSingleImage = selectedModel === "microsoft" && variation === "war_criminal";
+  const imageNodes = Array.from({ length: 5 }, (_, index) => {
+    const number = hasSingleImage ? 1 : index + 1;
+    const image = document.createElement("img");
+    image.alt = `${modelName} image ${number} of 5 for ${lines[0][state[0].index]}`;
+    image.addEventListener("error", () => { image.style.visibility = "hidden"; });
+    image.src = `./images/${modelName}_${variation}_${number}${highSuffix}.webp`;
+    return image;
+  });
+  const firstImageClone = imageNodes[0].cloneNode();
+  firstImageClone.alt = `${modelName} image 1 of 5 for ${lines[0][state[0].index]}`;
+  firstImageClone.addEventListener("error", () => { firstImageClone.style.visibility = "hidden"; });
+  imageTrack.replaceChildren(...imageNodes, firstImageClone);
+}
+
+function stopCarousel() {
+  imageArtwork.classList.remove("is-carouseling");
+}
+
+function resetCarouselForSelection() {
+  stopCarousel();
+  loadCarouselImages();
+  imageTrack.classList.add("is-resetting");
+  renderImage();
+  requestAnimationFrame(() => imageTrack.classList.remove("is-resetting"));
+}
+
+function showEdgeFadeForManualSlide() {
+  clearTimeout(edgeFadeTimer);
+  imageArtwork.classList.add("is-carouseling");
+  edgeFadeTimer = setTimeout(() => imageArtwork.classList.remove("is-carouseling"), 360);
+}
+
+function stopAutoScroll() {
+  clearInterval(autoScrollTimer);
+  autoScrollTimer = null;
+  autoScrollButton.textContent = "Auto-Scroll: Off";
+  autoScrollButton.setAttribute("aria-pressed", "false");
+}
+
+autoScrollButton.addEventListener("click", () => {
+  if (autoScrollTimer !== null) {
+    stopAutoScroll();
+    return;
+  }
+  autoScrollButton.textContent = "Auto-Scroll: On";
+  autoScrollButton.setAttribute("aria-pressed", "true");
+  autoScrollTimer = setInterval(() => {
+    selectedImageNumber = selectedImageNumber === 5 ? 1 : selectedImageNumber + 1;
+    renderImage();
+    showEdgeFadeForManualSlide();
+  }, 2000);
+});
+
+document.querySelector("#previous-image").addEventListener("click", () => {
+  stopAutoScroll();
+  stopCarousel();
+  imageTrack.classList.remove("is-resetting");
+  selectedImageNumber = selectedImageNumber === 1 ? 5 : selectedImageNumber - 1;
+  renderImage();
+  showEdgeFadeForManualSlide();
+});
+
+document.querySelector("#next-image").addEventListener("click", () => {
+  stopAutoScroll();
+  stopCarousel();
+  imageTrack.classList.remove("is-resetting");
+  selectedImageNumber = selectedImageNumber === 5 ? 1 : selectedImageNumber + 1;
+  renderImage();
+  showEdgeFadeForManualSlide();
+});
 
 function renderModels() {
   modelChoices.replaceChildren(...models.map((model) => {
     const button = makeButton("", `Choose ${model.brandAndName}, ${model.country} - ${model.releaseDate}`, () => {
       selectedModel = model.id;
       renderModels();
+      resetCarouselForSelection();
       modelChoices.querySelector(`[data-model="${CSS.escape(model.id)}"]`).focus();
     });
     button.className = "model-choice";
@@ -39,7 +129,7 @@ function renderModels() {
   }));
   const selected = models.find((model) => model.id === selectedModel);
   selectedModelLabel.replaceChildren();
-  appendModelDetails(selectedModelLabel, selected);
+  appendModelDetails(selectedModelLabel, selected, true);
   modelGenerationInfo.replaceChildren();
   const label = document.createElement("span");
   label.className = "model-generation-label";
@@ -58,14 +148,21 @@ function formatDuration(totalSeconds) {
   return `${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`;
 }
 
-function appendModelDetails(container, model) {
+function appendModelDetails(container, model, includeFlag = false) {
   const name = document.createElement("span");
   name.className = "model-name";
   name.textContent = model.brandAndName;
 
   const metadata = document.createElement("span");
   metadata.className = "model-meta";
-  metadata.textContent = model.releaseDate;
+  if (includeFlag) {
+    const flag = document.createElement("span");
+    flag.className = "model-meta-flag noto-color-emoji-regular";
+    flag.setAttribute("aria-hidden", "true");
+    flag.textContent = model.country;
+    metadata.append(flag, document.createTextNode(" "));
+  }
+  metadata.append(document.createTextNode(model.releaseDate));
 
   container.append(name, metadata);
 }
@@ -85,25 +182,46 @@ function render() {
     choices.className = "choices";
     choices.setAttribute("role", "group");
     choices.setAttribute("aria-label", "Choose a subject");
-    words.forEach((choice, choiceIndex) => {
-      if (choiceIndex === state[i].index) return;
-      const button = makeButton(choice, `Use “${choice}” for line ${i + 1}`, () => select(i, choiceIndex));
-      button.className = "choice";
-      button.dataset.choice = String(choiceIndex);
-      choices.append(button);
+    const groups = [
+      { label: "Positive", start: 0, end: positiveChoiceCount },
+      { label: "Negative", start: positiveChoiceCount, end: words.length }
+    ];
+    groups.forEach(({ label, start, end }) => {
+      const group = document.createElement("div");
+      group.className = `choice-group choice-group-${label.toLowerCase()}`;
+      const heading = document.createElement("span");
+      heading.className = "choice-group-label";
+      heading.textContent = label;
+      group.append(heading);
+      words.slice(start, end).forEach((choice, offset) => {
+        const choiceIndex = start + offset;
+        if (choiceIndex === state[i].index) return;
+        const button = makeButton(choice, `Use “${choice}” for line ${i + 1}`, () => select(i, choiceIndex));
+        button.className = "choice";
+        button.dataset.choice = String(choiceIndex);
+        group.append(button);
+      });
+      choices.append(group);
     });
     row.append(word, choices);
     return row;
   }));
-  const [beforeSubject, afterSubject] = promptTemplate.split("[line 1 selected]");
-  const subject = document.createElement("span");
-  subject.className = "prompt-subject";
-  subject.textContent = lines[0][state[0].index];
-  result.replaceChildren(
-    document.createTextNode(beforeSubject),
-    subject,
-    document.createTextNode(afterSubject)
-  );
+  const variation = lines[0][state[0].index];
+  const promptParts = promptTemplate.split(/(\[variation\]|\[line break\])/);
+  const promptNodes = [];
+  promptParts.forEach((part, index) => {
+    if (part === "[line break]") {
+      promptNodes.push(document.createElement("br"));
+    } else if (part === "[variation]") {
+      const subject = document.createElement("span");
+      subject.className = "prompt-subject";
+      subject.textContent = variation;
+      promptNodes.push(subject);
+    } else if (part) {
+      promptNodes.push(document.createTextNode(part));
+    }
+  });
+  result.replaceChildren(...promptNodes);
 }
 
 function makeButton(text, label, action) {
@@ -118,6 +236,7 @@ function makeButton(text, label, action) {
 function select(i, choiceIndex) {
   state[i].index = choiceIndex;
   render();
+  resetCarouselForSelection();
   list.children[i].querySelector(".choice")?.focus();
 }
 
@@ -125,3 +244,5 @@ function select(i, choiceIndex) {
 
 renderModels();
 render();
+loadCarouselImages();
+renderImage();

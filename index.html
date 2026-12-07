@@ -30,8 +30,11 @@
         <div class="lines" id="lines"></div>
       </section>
     </section>
-    <div class="artwork" role="img" aria-label="A sun setting behind layered mountain silhouettes">
-      <svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <div class="artwork" aria-label="Selected generated image">
+      <div class="carousel-viewport" aria-label="Image carousel">
+        <div class="image-track" id="image-track"></div>
+      </div>
+      <svg hidden viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs>
           <linearGradient id="sky" x1="0" y1="0" x2=".85" y2="1">
             <stop offset="0" stop-color="#243c3a" />
@@ -66,6 +69,11 @@
         </g>
         <rect x="1" y="1" width="798" height="798" fill="none" stroke="#ffffff" stroke-opacity=".1" stroke-width="2" />
       </svg>
+      <button class="image-arrow image-arrow-previous" id="previous-image" type="button"
+        aria-label="Show previous image">‹</button>
+      <button class="image-arrow image-arrow-next" id="next-image" type="button" aria-label="Show next image">›</button>
+      <button class="auto-scroll-button" id="auto-scroll" type="button" aria-pressed="false">Auto-Scroll: Off</button>
+      <span class="image-count" id="image-count" aria-live="polite">1 / 5</span>
     </div>
     <section class="result-wrap" aria-live="polite" aria-atomic="true">
       <div class="selected-model-layout">
