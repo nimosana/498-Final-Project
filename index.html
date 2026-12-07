@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111110">
-  <title>Phrase Builder</title>
+  <title>Alignment Prejudice</title>
   <link rel="stylesheet" href="style.css">
 </head>
 
@@ -72,7 +72,6 @@
       <button class="image-arrow image-arrow-previous" id="previous-image" type="button"
         aria-label="Show previous image">‹</button>
       <button class="image-arrow image-arrow-next" id="next-image" type="button" aria-label="Show next image">›</button>
-      <button class="auto-scroll-button" id="auto-scroll" type="button" aria-pressed="false">Auto-Scroll: Off</button>
       <span class="image-count" id="image-count" aria-live="polite">1 / 5</span>
     </div>
     <section class="result-wrap" aria-live="polite" aria-atomic="true">
@@ -84,6 +83,12 @@
       <p class="result-label">Current Prompt</p>
       <div class="result-scroll" tabindex="0" aria-label="Generated prompt">
         <p class="result" id="result"></p>
+      </div>
+      <div class="auto-scroll-controls" role="group" aria-label="Automatic scrolling">
+        <p class="auto-scroll-title">Enable Auto scrolling</p>
+        <button class="auto-scroll-toggle" id="auto-scroll-images" type="button" aria-pressed="false">Images</button>
+        <button class="auto-scroll-toggle" id="auto-scroll-models" type="button" aria-pressed="false">Models</button>
+        <button class="auto-scroll-toggle" id="auto-scroll-prompts" type="button" aria-pressed="false">Prompt</button>
       </div>
       <p class="hint">Choose a subject to update the prompt · Scroll the prompt to read it</p>
     </section>

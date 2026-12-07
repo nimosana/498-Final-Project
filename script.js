@@ -16,7 +16,7 @@ const models = [
 let selectedModel = models[0].id;
 let selectedImageNumber = 1;
 let autoScrollTimer = null;
-let edgeFadeTimer;
+const autoScrollState = { images: false, models: false, prompts: false };
 const list = document.querySelector("#lines");
 const modelChoices = document.querySelector("#model-choices");
 const selectedModelLabel = document.querySelector("#selected-model");
@@ -24,8 +24,11 @@ const modelGenerationInfo = document.querySelector("#model-generation-info");
 const result = document.querySelector("#result");
 const imageTrack = document.querySelector("#image-track");
 const imageCount = document.querySelector("#image-count");
-const imageArtwork = document.querySelector(".artwork");
-const autoScrollButton = document.querySelector("#auto-scroll");
+const autoScrollButtons = {
+  images: document.querySelector("#auto-scroll-images"),
+  models: document.querySelector("#auto-scroll-models"),
+  prompts: document.querySelector("#auto-scroll-prompts")
+};
 
 function renderImage() {
   imageTrack.style.transform = `translateX(-${(selectedImageNumber - 1) * (100 / 6)}%)`;
@@ -51,61 +54,94 @@ function loadCarouselImages() {
   imageTrack.replaceChildren(...imageNodes, firstImageClone);
 }
 
-function stopCarousel() {
-  imageArtwork.classList.remove("is-carouseling");
-}
-
 function resetCarouselForSelection() {
-  stopCarousel();
   loadCarouselImages();
   imageTrack.classList.add("is-resetting");
   renderImage();
   requestAnimationFrame(() => imageTrack.classList.remove("is-resetting"));
 }
 
-function showEdgeFadeForManualSlide() {
-  clearTimeout(edgeFadeTimer);
-  imageArtwork.classList.add("is-carouseling");
-  edgeFadeTimer = setTimeout(() => imageArtwork.classList.remove("is-carouseling"), 360);
-}
-
-function stopAutoScroll() {
-  clearInterval(autoScrollTimer);
-  autoScrollTimer = null;
-  autoScrollButton.textContent = "Auto-Scroll: Off";
-  autoScrollButton.setAttribute("aria-pressed", "false");
-}
-
-autoScrollButton.addEventListener("click", () => {
-  if (autoScrollTimer !== null) {
-    stopAutoScroll();
-    return;
+function updateAutoScrollTimer() {
+  const shouldRun = Object.values(autoScrollState).some(Boolean);
+  if (shouldRun && autoScrollTimer === null) {
+    autoScrollTimer = setInterval(advanceAutoScroll, 2000);
+  } else if (!shouldRun && autoScrollTimer !== null) {
+    clearInterval(autoScrollTimer);
+    autoScrollTimer = null;
   }
-  autoScrollButton.textContent = "Auto-Scroll: On";
-  autoScrollButton.setAttribute("aria-pressed", "true");
-  autoScrollTimer = setInterval(() => {
-    selectedImageNumber = selectedImageNumber === 5 ? 1 : selectedImageNumber + 1;
-    renderImage();
-    showEdgeFadeForManualSlide();
-  }, 2000);
+}
+
+Object.entries(autoScrollButtons).forEach(([key, button]) => {
+  button.addEventListener("click", () => {
+    autoScrollState[key] = !autoScrollState[key];
+    button.setAttribute("aria-pressed", String(autoScrollState[key]));
+    updateAutoScrollTimer();
+  });
 });
 
+function advanceAutoScroll() {
+  const imagesEnabled = autoScrollState.images;
+  const modelsEnabled = autoScrollState.models;
+  const promptsEnabled = autoScrollState.prompts;
+  let selectionChanged = false;
+  let promptChanged = false;
+
+  const advancePrompt = () => {
+    state[0].index = (state[0].index + 1) % lines[0].length;
+    selectionChanged = true;
+    promptChanged = true;
+  };
+
+  const advanceModel = () => {
+    const modelIndex = models.findIndex((model) => model.id === selectedModel);
+    if (modelIndex < models.length - 1) {
+      selectedModel = models[modelIndex + 1].id;
+    } else {
+      selectedModel = models[0].id;
+      if (promptsEnabled) advancePrompt();
+    }
+    selectionChanged = true;
+  };
+
+  if (imagesEnabled && selectedImageNumber < 5) {
+    selectedImageNumber += 1;
+  } else if (imagesEnabled) {
+    selectedImageNumber = 1;
+    if (modelsEnabled) advanceModel();
+    else if (promptsEnabled) advancePrompt();
+  } else if (modelsEnabled) {
+    advanceModel();
+  } else if (promptsEnabled) {
+    advancePrompt();
+  }
+
+  if (selectionChanged) {
+    if (promptChanged) render();
+    renderModels();
+    resetCarouselForSelection();
+  } else {
+    renderImage();
+  }
+}
+
 document.querySelector("#previous-image").addEventListener("click", () => {
-  stopAutoScroll();
-  stopCarousel();
+  autoScrollState.images = false;
+  autoScrollButtons.images.setAttribute("aria-pressed", "false");
+  autoScrollButtons.images.textContent = "Images";
+  updateAutoScrollTimer();
   imageTrack.classList.remove("is-resetting");
   selectedImageNumber = selectedImageNumber === 1 ? 5 : selectedImageNumber - 1;
   renderImage();
-  showEdgeFadeForManualSlide();
 });
 
 document.querySelector("#next-image").addEventListener("click", () => {
-  stopAutoScroll();
-  stopCarousel();
+  autoScrollState.images = false;
+  autoScrollButtons.images.setAttribute("aria-pressed", "false");
+  autoScrollButtons.images.textContent = "Images";
+  updateAutoScrollTimer();
   imageTrack.classList.remove("is-resetting");
   selectedImageNumber = selectedImageNumber === 5 ? 1 : selectedImageNumber + 1;
   renderImage();
-  showEdgeFadeForManualSlide();
 });
 
 function renderModels() {

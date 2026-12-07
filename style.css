@@ -74,7 +74,7 @@ main {
 
 .model-title {
   display: block;
-  margin: 0 0 10px;
+  margin: 0 0 6px;
   color: var(--muted);
   font-size: var(--font-sm);
   font-weight: 650;
@@ -266,7 +266,7 @@ main {
 
 .eyebrow {
   flex: 0 0 auto;
-  margin: 0 0 28px;
+  margin: 0 0 6px;
   color: var(--muted);
   font-size: var(--font-sm);
   font-weight: 650;
@@ -428,7 +428,7 @@ button:focus-visible {
 }
 
 .result-label {
-  margin: 0 0 20px;
+  margin: 0 0 6px;
   color: var(--muted);
   font-size: var(--font-sm);
   font-weight: 650;
@@ -497,34 +497,6 @@ button:focus-visible {
   height: 100%;
 }
 
-.artwork::before,
-.artwork::after {
-  position: absolute;
-  z-index: 2;
-  top: 0;
-  bottom: 0;
-  width: 18%;
-  content: "";
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .3s cubic-bezier(.65, 0, .35, 1);
-}
-
-.artwork::before {
-  left: 0;
-  background: linear-gradient(90deg, #111110c9, transparent);
-}
-
-.artwork::after {
-  right: 0;
-  background: linear-gradient(270deg, #111110c9, transparent);
-}
-
-.artwork.is-carouseling::before,
-.artwork.is-carouseling::after {
-  opacity: 1;
-}
-
 .artwork [hidden] {
   display: none !important;
 }
@@ -578,36 +550,14 @@ button:focus-visible {
   transform: translateY(-50%);
 }
 
-.auto-scroll-button {
-  position: absolute;
-  z-index: 3;
-  top: 12px;
-  left: 50%;
-  min-height: 34px;
-  padding: 6px 12px;
-  border-color: #ffffff55;
-  background: #111110c9;
-  color: #fff;
-  font-size: var(--font-sm);
-  text-align: center;
-  transform: translateX(-50%);
-  opacity: 0.55;
-  transition: opacity .18s ease;
+.image-arrow {
+  opacity: 0.32;
+  transition: opacity .18s ease, background .15s ease;
 }
 
-.auto-scroll-button[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: #282d20ed;
-  color: var(--accent);
-  opacity: 0.22;
-}
-
-.auto-scroll-button:hover,
-.auto-scroll-button:focus-visible {
+.image-arrow:hover,
+.image-arrow:focus-visible {
   opacity: 1;
-}
-
-.image-arrow:hover {
   background: #111110e8;
 }
 
@@ -631,6 +581,39 @@ button:focus-visible {
   color: #fff;
   font-size: var(--font-sm);
   font-variant-numeric: tabular-nums;
+}
+
+.auto-scroll-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.auto-scroll-title {
+  flex: 0 0 100%;
+  margin: 0 0 2px;
+  color: var(--muted);
+  font-size: var(--font-sm);
+  font-weight: 650;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.auto-scroll-toggle {
+  min-height: 32px;
+  padding: 6px 10px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--font-sm);
+  transition: color .15s ease, background .15s ease, border-color .15s ease;
+}
+
+.auto-scroll-toggle[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: #282d20;
+  color: var(--accent);
 }
 
 @media (min-width: 760px) and (orientation: landscape) {
