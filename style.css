@@ -551,7 +551,7 @@ button:focus-visible {
 }
 
 .image-arrow {
-  opacity: 0.32;
+  opacity: 0.45;
   transition: opacity .18s ease, background .15s ease;
 }
 
