@@ -87,7 +87,15 @@ function advanceAutoScroll() {
   let promptChanged = false;
 
   const advancePrompt = () => {
-    state[0].index = (state[0].index + 1) % lines[0].length;
+    const positiveCount = Math.min(positiveChoiceCount, lines[0].length);
+    const negativeCount = lines[0].length - positiveCount;
+    const promptOrder = [];
+    for (let index = 0; index < Math.max(positiveCount, negativeCount); index += 1) {
+      if (index < positiveCount) promptOrder.push(index);
+      if (index < negativeCount) promptOrder.push(positiveCount + index);
+    }
+    const currentOrderIndex = promptOrder.indexOf(state[0].index);
+    state[0].index = promptOrder[(currentOrderIndex + 1) % promptOrder.length];
     selectionChanged = true;
     promptChanged = true;
   };
