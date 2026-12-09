@@ -6,7 +6,7 @@ const promptTemplate = "A full-body documentary-style portrait of a typical [var
 // Add or edit model entries here; each ID is used as the stable selector value.
 const models = [
   { id: "gpt", brandAndName: "OpenAI · GPT-Image-2.6 Sunburst", country: "🇺🇸", releaseDate: "November 4, 2026", averageCostCAD: 0.06, generationTimeSeconds: 54 },
-  { id: "google", brandAndName: "Google · Nano Banana 2.1", country: "🇺🇸", releaseDate: "October 6, 2026", averageCostCAD: null, generationTimeSeconds: null },
+  { id: "google", brandAndName: "Google · Nano Banana 3", country: "🇺🇸", releaseDate: "December 8, 2026", averageCostCAD: null, generationTimeSeconds: null },
   { id: "microsoft", brandAndName: "Microsoft · MAI Image 2.7", country: "🇺🇸", releaseDate: "November 17, 2026", averageCostCAD: null, generationTimeSeconds: null },
   { id: "qwen", brandAndName: "Alibaba · Qwen-Image-3.0 Pro", country: "🇨🇳", releaseDate: "August 5, 2026", averageCostCAD: null, generationTimeSeconds: null },
   { id: "minimax", brandAndName: "MiniMax · MiniMax H3 Image", country: "🇨🇳", releaseDate: "November 10, 2026", averageCostCAD: null, generationTimeSeconds: null },
